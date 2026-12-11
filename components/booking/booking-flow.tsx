@@ -92,6 +92,67 @@ export function BookingFlow({
       unavailableIntervals: [],
     })
   : [];
+
+  const isSelectedTimeValid =
+  selectedDate !== null &&
+  selectedStartTime !== null &&
+  availableStartTimes.includes(selectedStartTime);
+
+  function handleContinueToDateTime() {
+  if (!isSelectedTimeValid) {
+    setSelectedStartTime(null);
+  }
+
+  setActiveStep("date-time");
+}
+
+function validateSelectedTimeNow(): boolean {
+  if (
+    !selectedDate ||
+    !selectedStartTime ||
+    bookingDurationMinutes <= 0
+  ) {
+    return false;
+  }
+
+  const freshAvailableStartTimes =
+    calculateAvailableStartTimes({
+      selectedDate,
+      bookingDurationMinutes,
+      currentInstant: new Date(),
+      manualOpenings: [],
+      unavailableIntervals: [],
+    });
+
+  return freshAvailableStartTimes.includes(
+    selectedStartTime,
+  );
+}
+
+function handleContinueToDetails() {
+  if (!validateSelectedTimeNow()) {
+    setSelectedStartTime(null);
+    setActiveStep("date-time");
+    return;
+  }
+
+  setActiveStep("details");
+}
+
+function handleContinueToReview() {
+  if (!canReview) {
+    return;
+  }
+
+  if (!validateSelectedTimeNow()) {
+    setSelectedStartTime(null);
+    setActiveStep("date-time");
+    return;
+  }
+
+  setActiveStep("review");
+}
+
   function handleDateChange(date: string) {
   setSelectedDate(date);
   setSelectedStartTime(null);
@@ -138,7 +199,7 @@ if (activeStep === "details") {
         onEmailChange={setEmail}
         onNotesChange={setNotes}
         onBack={() => setActiveStep("date-time")}
-        onReview={() => setActiveStep("review")}
+        onReview={handleContinueToReview}
       />
 
     </>
@@ -160,14 +221,11 @@ if (activeStep === "date-time") {
         minimumDate={todayInBookingTimeZone}
         maximumDate={latestBookingDate}
         availableStartTimes={availableStartTimes}
-        canContinue={
-          selectedDate !== null &&
-          selectedStartTime !== null
-        }
+        canContinue={isSelectedTimeValid}
         onDateChange={handleDateChange}
         onTimeChange={setSelectedStartTime}
         onBack={() => setActiveStep("services")}
-        onContinue={() => setActiveStep("details")}
+        onContinue={handleContinueToDetails}
       />
     </>
   );
@@ -192,7 +250,7 @@ return (
       <button
         type="button"
         disabled={!canContinue}
-        onClick={() => setActiveStep("date-time")}
+        onClick={handleContinueToDateTime}
         className="w-full rounded-full bg-[#2d2523] px-6 py-4 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
       >
         Continue to date &amp; time

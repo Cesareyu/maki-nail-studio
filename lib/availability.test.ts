@@ -540,3 +540,88 @@ describe("calculateAvailableStartTimes", () => {
     expect(startTimes).toEqual([]);
   });
 });
+
+describe("Stale availability validation", () => {
+  const baseInput = {
+    selectedDate: "2026-12-15",
+    bookingDurationMinutes: 60,
+    currentInstant: new Date("2026-12-14T15:00:00Z"),
+    manualOpenings: [],
+    unavailableIntervals: [
+      {
+        startMinutes: 720,
+        endMinutes: 780,
+      },
+    ],
+  };
+
+  it("allows the selected time before service duration changes", () => {
+    const availableTimes =
+      calculateAvailableStartTimes(baseInput);
+
+    expect(availableTimes).toContain("10:00");
+  });
+
+  it("invalidates the selected time when duration increases", () => {
+    const availableTimes =
+      calculateAvailableStartTimes({
+        ...baseInput,
+        bookingDurationMinutes: 150,
+      });
+
+    expect(availableTimes).not.toContain("10:00");
+  });
+
+  it("preserves the selected time when the new duration still fits", () => {
+    const availableTimes =
+      calculateAvailableStartTimes({
+        ...baseInput,
+        bookingDurationMinutes: 90,
+      });
+
+    expect(availableTimes).toContain("10:00");
+  });
+
+  it("invalidates a previously available time when another booking is added", () => {
+    const initialTimes =
+      calculateAvailableStartTimes({
+        ...baseInput,
+        unavailableIntervals: [],
+      });
+
+    expect(initialTimes).toContain("10:00");
+
+    const updatedTimes =
+      calculateAvailableStartTimes({
+        ...baseInput,
+        unavailableIntervals: [
+          {
+            startMinutes: 600,
+            endMinutes: 660,
+          },
+        ],
+      });
+
+    expect(updatedTimes).not.toContain("10:00");
+  });
+
+  it("invalidates a selected time when the minimum lead time is no longer met", () => {
+    const initialTimes =
+      calculateAvailableStartTimes({
+        ...baseInput,
+        currentInstant: new Date("2026-12-15T13:00:00Z"),
+        unavailableIntervals: [],
+      });
+
+    expect(initialTimes).toContain("10:00");
+
+    const updatedTimes =
+      calculateAvailableStartTimes({
+        ...baseInput,
+        currentInstant: new Date("2026-12-15T13:01:00Z"),
+        unavailableIntervals: [],
+      });
+
+    expect(updatedTimes).not.toContain("10:00");
+  });
+});
