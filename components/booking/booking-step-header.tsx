@@ -1,5 +1,5 @@
 type BookingStepHeaderProps = {
-  currentStep: 1 | 2 | 3;
+  currentStep: 1 | 2 | 3 | 4;
   title: string;
   description: string;
 };
@@ -8,6 +8,7 @@ const steps = [
   { number: 1, label: "Services" },
   { number: 2, label: "Date & Time" },
   { number: 3, label: "Details" },
+  { number: 4, label: "Review" },
 ] as const;
 
 export function BookingStepHeader({

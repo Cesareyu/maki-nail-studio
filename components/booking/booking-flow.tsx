@@ -4,6 +4,7 @@ import { BookingStepHeader } from "@/components/booking/booking-step-header";
 import { calculateAvailableStartTimes } from "@/lib/availability";
 import { calculateGuestBookingSummary } from "@/lib/booking-summary";
 import { CustomerDetailsForm } from "@/components/booking/customer-details-form";
+import { BookingReview } from "@/components/booking/booking-review";
 import { useState } from "react";
 import { DateTimeSelection } from "@/components/booking/date-time-selection";
 import { ServiceSelection } from "@/components/booking/service-selection";
@@ -100,26 +101,21 @@ if (activeStep === "review") {
   return (
     <>
       <BookingStepHeader
-        currentStep={3}
+        currentStep={4}
         title="Review your booking"
         description="Confirm your services, appointment time, and contact information."
       />
 
-      <section className="pb-16">
-        <div className="rounded-3xl border border-[#eadfdc] bg-white p-6">
-          <p className="text-[#6f6561]">
-            Booking summary will appear here.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setActiveStep("details")}
-          className="mt-8 rounded-full border border-[#2d2523] px-6 py-3 font-semibold text-[#2d2523]"
-        >
-          Back to details
-        </button>
-      </section>
+      <BookingReview
+        guests={guests}
+        services={services}
+        bundles={bundles}
+        selectedDate={selectedDate}
+        selectedStartTime={selectedStartTime}
+        email={email}
+        notes={notes}
+        onBack={() => setActiveStep("details")}
+      />
     </>
   );
 }
