@@ -16,6 +16,11 @@ import {
   getLocalDateTimeParts,
 } from "@/lib/booking-dates";
 
+import {
+  areGuestDetailsComplete,
+  isValidEmailAddress,
+} from "@/lib/booking-details";
+
 type BookingFlowProps = {
   services: Service[];
   bundles: ServiceBundle[];
@@ -36,7 +41,7 @@ export function BookingFlow({
   ]);
 
   const [activeStep, setActiveStep] = useState<
-    "services" | "date-time" | "details"
+    "services" | "date-time" | "details" | "review"
     >("services");
   const [selectedDate, setSelectedDate] = useState<string | null>(
     null,
@@ -47,9 +52,14 @@ export function BookingFlow({
     const [email, setEmail] = useState("");
     const [notes, setNotes] = useState("");
 
-  const canContinue = guests.every(
+    const canContinue = guests.every(
     (guest) => guest.selectedServiceIds.length > 0,
     );
+
+    const canReview =
+      areGuestDetailsComplete(guests) &&
+      isValidEmailAddress(email);
+
     const bookingDurationMinutes = guests.reduce(
     (totalMinutes, guest) => {
     const summary = calculateGuestBookingSummary(
@@ -86,6 +96,34 @@ export function BookingFlow({
   setSelectedStartTime(null);
 }
 
+if (activeStep === "review") {
+  return (
+    <>
+      <BookingStepHeader
+        currentStep={3}
+        title="Review your booking"
+        description="Confirm your services, appointment time, and contact information."
+      />
+
+      <section className="pb-16">
+        <div className="rounded-3xl border border-[#eadfdc] bg-white p-6">
+          <p className="text-[#6f6561]">
+            Booking summary will appear here.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setActiveStep("details")}
+          className="mt-8 rounded-full border border-[#2d2523] px-6 py-3 font-semibold text-[#2d2523]"
+        >
+          Back to details
+        </button>
+      </section>
+    </>
+  );
+}
+
 if (activeStep === "details") {
   return (
     <>
@@ -100,9 +138,11 @@ if (activeStep === "details") {
         setGuests={setGuests}
         email={email}
         notes={notes}
+        canReview={canReview}
         onEmailChange={setEmail}
         onNotesChange={setNotes}
         onBack={() => setActiveStep("date-time")}
+        onReview={() => setActiveStep("review")}
       />
 
     </>

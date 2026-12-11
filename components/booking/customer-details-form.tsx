@@ -12,9 +12,11 @@ type CustomerDetailsFormProps = {
   >;
   email: string;
   notes: string;
+  canReview: boolean;
   onEmailChange: (email: string) => void;
   onNotesChange: (notes: string) => void;
   onBack: () => void;
+  onReview: () => void;
 };
 
 export function CustomerDetailsForm({
@@ -22,9 +24,11 @@ export function CustomerDetailsForm({
   setGuests,
   email,
   notes,
+  canReview,
   onEmailChange,
   onNotesChange,
   onBack,
+  onReview,
 }: CustomerDetailsFormProps) {
   function updateGuest(
     guestId: string,
@@ -138,13 +142,24 @@ export function CustomerDetailsForm({
         </div>
       </div>
 
-      <button
+    <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+    <button
         type="button"
         onClick={onBack}
-        className="mt-8 rounded-full border border-[#2d2523] px-6 py-3 font-semibold text-[#2d2523]"
-      >
+        className="rounded-full border border-[#2d2523] px-6 py-3 font-semibold text-[#2d2523]"
+    >
         Back to date &amp; time
-      </button>
+    </button>
+
+    <button
+        type="button"
+        disabled={!canReview}
+        onClick={onReview}
+        className="rounded-full bg-[#2d2523] px-6 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+    >
+        Review booking
+    </button>
+    </div>
     </section>
   );
 }
